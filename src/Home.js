@@ -126,6 +126,10 @@ const Home = () => {
                 Reshuffle
             </button>
 
+            <footer className="app-credit">
+                <small>© JH</small>
+            </footer>
+
             <p className="sr-only" aria-live="polite">
                 {announcement}
             </p>

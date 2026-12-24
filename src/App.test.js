@@ -22,6 +22,7 @@ test('starts with four face-down tiles and nothing to reshuffle', () => {
     expect(screen.getByRole('tab', { name: 'Tiles' })).toHaveAttribute('aria-selected', 'true');
     expect(faceDownTiles()).toHaveLength(4);
     expect(screen.getByRole('button', { name: 'Reshuffle' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByText('© JH')).toBeInTheDocument();
 });
 
 test('tapping a tile reveals it with its pick order, and it stays revealed', () => {

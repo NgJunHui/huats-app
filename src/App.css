@@ -15,7 +15,7 @@
   --col-gap: 14px;
   --row-gap: 22px;
   --tile-max: 180px;
-  --chrome: 270px;
+  --chrome: 293px;
   --screen-h: 100vh;
   --tile-w: clamp(64px,
       calc((var(--screen-h) - var(--chrome) - (var(--rows) - 1) * var(--row-gap)) * 0.75 / var(--rows)),
@@ -32,7 +32,7 @@
   padding:
     max(20px, env(safe-area-inset-top))
     max(16px, env(safe-area-inset-right))
-    max(20px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left));
 }
 
@@ -90,12 +90,28 @@
    Header
    ------------------------------------------------------------------------ */
 /* Extra space below the title (on top of the layout gap) so it reads as a
-   title, separate from the tabs and tiles. */
+   title, separate from the tabs and tiles. The auto top margin (with the
+   credit's, below) keeps everything centred in the space above the credit. */
 .app-header {
   display: grid;
   justify-items: center;
+  margin-top: auto;
   margin-bottom: 28px;
   text-align: center;
+}
+
+/* The small credit at the very bottom of the page. */
+.app-credit {
+  margin-top: auto;
+  color: rgb(247 246 242 / 0.6);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.app-credit small {
+  font-size: inherit;
 }
 
 .app-title {
@@ -456,19 +472,16 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Phones held upright: Reshuffle stays at the bottom of the screen, within
-   thumb reach; the title, tabs and tiles are centred in the space above it.
-   Chosen by the screen's shape alone (upright and narrow), which the browser
-   knows from the very first frame, so the button can't jump after loading.
+   Phones held upright: Reshuffle stays at the bottom of the screen (with the
+   credit just under it), within thumb reach; the title, tabs and tiles are
+   centred in the space above it. Chosen by the screen's shape alone (upright
+   and narrow), which the browser knows from the very first frame, so the
+   button can't jump after loading.
    ------------------------------------------------------------------------ */
 @media (orientation: portrait) and (max-width: 699.98px) {
   .app {
-    --chrome: 290px; /* includes the extra bottom padding below */
-    padding-bottom: max(40px, calc(env(safe-area-inset-bottom) + 24px));
-  }
-
-  .app-header {
-    margin-top: auto;
+    --chrome: 288px; /* includes Reshuffle and the credit at the bottom */
+    padding-bottom: max(8px, calc(env(safe-area-inset-bottom) + 4px));
   }
 
   .board {
@@ -477,6 +490,10 @@
 
   .action {
     min-height: 52px;
+  }
+
+  .app-credit {
+    margin-top: -4px;
   }
 }
 
@@ -488,7 +505,7 @@
     --tile-max: 200px;
     --col-gap: 18px;
     --row-gap: 26px;
-    --chrome: 304px;
+    --chrome: 331px;
     gap: 20px;
   }
 
@@ -516,7 +533,7 @@
     --rows: 1;
     --tile-max: 136px;
     --col-gap: 18px;
-    --chrome: 318px;
+    --chrome: 345px;
     gap: 20px;
   }
 }
@@ -532,12 +549,13 @@
     --row-gap: 20px;
     display: grid;
     grid-template-columns: minmax(170px, 240px) var(--grid-w);
-    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-rows: 1fr auto auto auto auto 1fr;
     grid-template-areas:
       ".      board"
       "header board"
       "tabs   board"
       "action board"
+      "credit board"
       ".      board";
     justify-content: center;
     align-content: center;
@@ -565,6 +583,11 @@
 
   .action {
     grid-area: action;
+  }
+
+  .app-credit {
+    grid-area: credit;
+    margin-top: 0;
   }
 }
 
