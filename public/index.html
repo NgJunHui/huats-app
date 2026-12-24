@@ -3,17 +3,100 @@
 
 <head>
   <meta charset="utf-8" />
-  <link rel="icon" href="%PUBLIC_URL%/icon.ico" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#000000" />
-  <meta name="description" content="Web site created using create-react-app" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Mahjong</title>
+  <meta name="description" content="Shuffle and draw wind or animal tiles for your mahjong table." />
+  <meta property="og:title" content="Mahjong" />
+  <meta property="og:description" content="Shuffle and draw wind or animal tiles for your mahjong table." />
+  <meta name="theme-color" content="#0c321f" />
+  <meta name="apple-mobile-web-app-title" content="Mahjong" />
+  <link rel="icon" href="%PUBLIC_URL%/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="%PUBLIC_URL%/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png" />
   <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-  <title>React App</title>
+  <!-- Tile font: Yuji Boku, a brush-calligraphy face close to the painted
+       characters on real tiles, cut down to only the characters the app uses
+       (東南西北, and 發 for the Animals tab and the loader): 3.5 KB. Declared
+       and preloaded here so the loader's 發 can use it straight away.
+       To add characters, download a fresh subset from
+       https://fonts.googleapis.com/css2?family=Yuji+Boku&text=<characters>
+       and add them to the font check in src/App.js. -->
+  <link rel="preload" href="%PUBLIC_URL%/fonts/yuji-boku-tiles.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- The full-page loader's styles live here, not in src/, so it shows before
+       any CSS or script has downloaded. src/Loader.js draws the same markup
+       once React starts. -->
+  <style>
+    @font-face {
+      font-family: 'Yuji Boku';
+      src: url('%PUBLIC_URL%/fonts/yuji-boku-tiles.woff2') format('woff2');
+      font-display: block;
+    }
+    html { background: #0c3319; }
+    .loader {
+      position: fixed; inset: 0; display: grid; place-items: center;
+      transition: opacity 450ms ease-out, transform 450ms ease-out; /* LOADER_FADE_MS in src/Loader.js */
+    }
+    .loader.is-leaving { opacity: 0; transform: scale(0.97); pointer-events: none; }
+    .loader-tiles { display: flex; }
+    /* Each tile drawing has ~9px of empty space either side; overlap the boxes
+       so the tiles themselves sit about 7px apart. */
+    .loader-mark + .loader-mark { margin-left: -11px; }
+    .loader-mark { display: grid; justify-items: center; gap: 8px; }
+    .loader-tile { display: block; width: 52px; height: 52px; animation: loader-hop 1.2s cubic-bezier(0.33, 0, 0.25, 1) infinite; }
+    .loader-mark::after {
+      content: ""; width: 30px; height: 6px; border-radius: 50%;
+      background: rgb(2 16 8 / 0.5); filter: blur(2px);
+      animation: loader-shadow 1.2s cubic-bezier(0.33, 0, 0.25, 1) infinite;
+    }
+    /* One after another: 紅中, then 發財, then 白板. */
+    .loader-mark:nth-child(2) .loader-tile, .loader-mark:nth-child(2)::after { animation-delay: 0.15s; }
+    .loader-mark:nth-child(3) .loader-tile, .loader-mark:nth-child(3)::after { animation-delay: 0.3s; }
+    @keyframes loader-hop { 0%, 60%, 100% { transform: translateY(0); } 28% { transform: translateY(-16px); } }
+    @keyframes loader-shadow { 0%, 60%, 100% { transform: scaleX(1); opacity: 1; } 28% { transform: scaleX(0.6); opacity: 0.5; } }
+    @keyframes loader-pulse { 50% { opacity: 0.45; } }
+    @media (prefers-reduced-motion: reduce) {
+      .loader.is-leaving { transform: none; }
+      .loader-tile, .loader-mark::after { animation: none; }
+      .loader-mark { animation: loader-pulse 1.6s ease-in-out infinite; }
+      .loader-mark:nth-child(2) { animation-delay: 0.2s; }
+      .loader-mark:nth-child(3) { animation-delay: 0.4s; }
+    }
+  </style>
 </head>
 
 <body>
   <noscript>You need to enable JavaScript to run this app.</noscript>
-  <div id="root"></div>
+  <div id="root">
+    <div class="loader" role="status" aria-label="Loading">
+      <div class="loader-tiles">
+        <div class="loader-mark">
+          <svg class="loader-tile" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="11" y="9" width="42" height="52" rx="8" fill="#27744b" />
+            <rect x="11" y="3" width="42" height="53" rx="8" fill="#fbfaf6" />
+            <g fill="none" stroke="#c8352b" stroke-width="5.5">
+              <rect x="19.5" y="20.5" width="25" height="15" rx="2" />
+              <path d="M32 11v37" />
+            </g>
+          </svg>
+        </div>
+        <div class="loader-mark">
+          <svg class="loader-tile" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="11" y="9" width="42" height="52" rx="8" fill="#27744b" />
+            <rect x="11" y="3" width="42" height="53" rx="8" fill="#fbfaf6" />
+            <text x="32" y="30" text-anchor="middle" dominant-baseline="central"
+              font-family="'Yuji Boku', 'Kaiti SC', 'STKaiti', 'KaiTi', serif" font-size="36" fill="#1f7a3f">發</text>
+          </svg>
+        </div>
+        <div class="loader-mark">
+          <svg class="loader-tile" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="11" y="9" width="42" height="52" rx="8" fill="#27744b" />
+            <rect x="11" y="3" width="42" height="53" rx="8" fill="#fbfaf6" />
+            <rect x="18" y="10" width="28" height="39" rx="3" fill="none" stroke="#2a5ea8" stroke-width="4.5" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 
 </html>

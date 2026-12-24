@@ -1,13 +1,87 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+:root {
+  /* Felt table (fallback colour while the felt texture loads) */
+  --felt-900: #0c3319;
+
+  /* Tile backs */
+  --jade-400: #4aa877;
+  --jade-500: #378e60;
+  --jade-600: #27744b;
+  --jade-700: #1b5a39;
+
+  /* Tile faces: white porcelain */
+  --porcelain-50: #fffefa;
+  --porcelain-100: #f7f6f2;
+  --porcelain-200: #ebe9e2;
+  --porcelain-edge: #d4d1c6;
+
+  /* The selected tab: a pale, buttery yellow. Visible on the felt and clearly
+     yellow next to the neutral white tiles; the tiles stay first because
+     they're brighter and far bigger. Dark text on it is 13:1. */
+  --control-400: #f0e3b3;
+  --control-500: #e5d39b;
+  --on-control: #2a2108;
+
+  /* Tile ink: the characters, and the pick-order badges on tile faces */
+  --ink: #15241b;
+  --focus: #fbfaf6;
+
+  --text: #f7f6f2;
+  --text-muted: rgb(247 246 242 / 0.72);
+  --shadow: 2 16 8;
+
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  color-scheme: dark;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--felt-900);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font-ui);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Felt from mahjong-bg.jpg, cut into a small seamless tile (70 KB instead
+     of 12 MB) and repeated. The overlay darkens it, a little less in the
+     middle so the table looks lit from above. */
+  background-color: var(--felt-900);
+  background-image:
+    radial-gradient(ellipse 85% 70% at 50% 42%, rgb(var(--shadow) / 0.38), rgb(var(--shadow) / 0.78)),
+    url('./images/felt.webp');
+  background-size: auto, 256px 256px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* Text for screen readers only. */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }

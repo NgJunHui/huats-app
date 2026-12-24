@@ -1,196 +1,589 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;1,400;1,500&family=ZCOOL+QingKe+HuangYou&display=swap');
+/* The tile font (Yuji Boku) is declared in public/index.html, so the loader
+   can use it before any of this has downloaded. */
 
-*,
-::before,
-::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+/* ---------------------------------------------------------------------------
+   Layout
 
-body {
-  background: #fff;
-}
+   Phones and tablets (anything driven by touch) always show the tiles 2 x 2;
+   desktops with a mouse show them in one row of 4. The tiles are sized so the
+   whole screen fits without scrolling: --chrome is the height of everything
+   that isn't a tile (title, tabs, button, padding).
+   ------------------------------------------------------------------------ */
+.app {
+  --cols: 2;
+  --rows: 2;
+  --col-gap: 14px;
+  --row-gap: 22px;
+  --tile-max: 180px;
+  --chrome: 270px;
+  --screen-h: 100vh;
+  --tile-w: clamp(64px,
+      calc((var(--screen-h) - var(--chrome) - (var(--rows) - 1) * var(--row-gap)) * 0.75 / var(--rows)),
+      var(--tile-max));
+  --grid-w: calc(var(--cols) * var(--tile-w) + (var(--cols) - 1) * var(--col-gap));
 
-.container {
   display: flex;
-  justify-content: center;
-  text-align: center;
   flex-direction: column;
-  position: relative;
-  width: 75%;
-  background: #f1f1f1;
-  margin: 100px auto 0;
-  border: 1px solid rgba(0, 0, 0, 0.274);
-}
-
-.bloc-tabs {
-  display: flex;
-}
-
-.tabs {
-  padding: 25px;
-  text-align: center;
-  font-size: 30px;
-  color: #d3d3d3;
-  font-weight: 500;
-  font-family: 'Roboto', sans-serif;
-  width: 50%;
-  background-image: url("\images/table.jpg");
-  background-size: cover;
-  cursor: pointer;
-  border-bottom: 2px solid rgb(211, 211, 211);
-  box-sizing: content-box;
-  position: relative;
-  outline: none;
-}
-
-.tabs:not(:last-child) {
-  border-right: 1px solid rgba(0, 0, 0, 0.274);
-}
-
-.active-tabs {
-  background: white;
-  color: #4a4949;
-  border-bottom: 1px solid transparent;
-}
-
-.active-tabs::before {
-  content: "";
-  display: block;
-  position: absolute;
-  top: 0px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(100%);
-  height: 6px;
-  background: #d3d3d3;
-}
-
-
-
-button {
-  border: none;
-
-}
-
-.content-tabs {
-  flex-grow: 1;
-}
-
-.content {
-  background-image: url("\images/table.jpg");
-  background-size: cover;
-  padding: 30px;
-  width: 100%;
-  height: 100%;
-  display: none;
-}
-
-.content h2 {
-  padding: 0px 0 5px 0px;
-}
-
-.content hr {
-  width: 100px;
-  height: 2px;
-  background: #222;
-  margin-bottom: 5px;
-}
-
-.active-content {
-  display: block;
-}
-
-
-.button-19 {
-  background-color: #5acf3c;
-  border: solid transparent;
-  border-radius: 16px;
-  border-width: 0 0 9px;
-  box-sizing: border-box;
-  color: black;
-  cursor: pointer;
-  display: inline-block;
-  letter-spacing: .8px;
-  line-height: 20px;
-  margin: 20px;
-  outline: none;
-  overflow: visible;
-  padding: 13px 16px;
-  text-align: center;
-  text-transform: uppercase;
-  touch-action: manipulation;
-  transform: translateZ(0);
-  transition: filter .2s;
-  vertical-align: middle;
-  white-space: nowrap;
-  width: 170px;
-  height: 230px;
-  font-family: 'ZCOOL QingKe HuangYou', sans-serif;
-  font-size: 120px;
-  font-weight: 650;
-}
-
-.button-19:after {
-  background-clip: padding-box;
-  background-color: rgb(255, 255, 255);
-  border: solid transparent;
-  border-radius: 16px;
-  border-width: 0 0 4px;
-  bottom: -4px;
-  content: "";
-  left: 0;
-  position: absolute;
-  right: 0;
-  top: 0;
-  z-index: -1;
-}
-
-.button-19:disabled {
-  cursor: auto;
-}
-
-.btn-div {
-  display: flex;
+  align-items: center;
   justify-content: center;
-  margin-top: 20px;
+  gap: 16px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    max(20px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
 }
 
-.reset-btn {
-  background-color: #5acf3c;
+/* The app fades in, settling up a few pixels, while the full-page loader
+   (src/Loader.js) fades out over it. */
+.app {
+  animation: app-enter 550ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+@keyframes app-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes app-enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Shown in place of the loader if the app's code couldn't be fetched. */
+.load-error {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  max-width: 320px;
+  padding: 24px;
+  color: var(--text);
+  line-height: 1.5;
+  text-align: center;
+}
+
+@supports (height: 100dvh) {
+  .app {
+    --screen-h: 100dvh;
+  }
+}
+
+/* Everything lines up with the tile grid, so the app is only as wide as it. */
+.app > :not(.app-header) {
+  width: min(100%, var(--grid-w));
+}
+
+/* Reshuffle is full width on small screens; from medium screens up (768px,
+   iPads and desktops) it's capped so it doesn't stretch. */
+@media (min-width: 768px) {
+  .app > .action {
+    max-width: 320px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Header
+   ------------------------------------------------------------------------ */
+/* Extra space below the title (on top of the layout gap) so it reads as a
+   title, separate from the tabs and tiles. */
+.app-header {
+  display: grid;
+  justify-items: center;
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.app-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-size: 30px;
-  padding: 14px 80px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 10px rgb(var(--shadow) / 0.55);
+}
+
+.app-logo {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  filter: drop-shadow(0 2px 4px rgb(var(--shadow) / 0.5));
+}
+
+/* ---------------------------------------------------------------------------
+   Tabs: a segmented control. A brass highlight slides to the
+   selected tab.
+   ------------------------------------------------------------------------ */
+.tabs {
+  --pad: 4px;
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--pad);
+  padding: var(--pad);
+  border-radius: 999px;
+  background: rgb(var(--shadow) / 0.45);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+.tabs::before {
+  content: "";
+  position: absolute;
+  top: var(--pad);
+  bottom: var(--pad);
+  left: var(--pad);
+  width: calc((100% - (var(--count) + 1) * var(--pad)) / var(--count));
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--control-400), var(--control-500));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 2px 6px rgb(var(--shadow) / 0.45);
+  transform: translateX(calc(var(--active) * (100% + var(--pad))));
+  transition: transform 280ms cubic-bezier(0.25, 1, 0.5, 1); /* ease-out-quart */
+}
+
+/* Icon and label sit side by side, centred both ways in the tab. */
+.tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  line-height: 1;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 200ms ease-out;
+}
+
+.tab[aria-selected="true"] {
+  color: var(--on-control);
+}
+
+.tab-label {
   display: block;
-  border-radius: 5px;
+  line-height: 1;
 }
 
-@media (max-width: 1100px) {
-  .button-19 {
-    width: 150px;
-    height: 200px;
-  }
-
-  .reset-btn {
-    font-size: 20px;
-    padding: 12px 64px;
-  }
-
+/* The colour tile icons (白板, 發): dimmed on the tab you're not on. */
+.tab-icon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  opacity: 0.7;
+  transition: opacity 200ms ease-out;
 }
 
-@media (max-width: 768px) {
+.tab[aria-selected="true"] .tab-icon {
+  opacity: 1;
+}
 
-  .container {
-    width: 90%;
-    margin: 50px auto 0;
+/* ---------------------------------------------------------------------------
+   Tiles
+   ------------------------------------------------------------------------ */
+.board {
+  padding-bottom: 8px; /* room for the edge under the last row */
+}
+
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--row-gap) var(--col-gap);
+}
+
+/* Face down: a jade back with an engraved frame, and the tile's edge (jade
+   over white, like a real tile) drawn under it. Three layers of shadow, kept
+   separate so hover and press only swap one:
+     --bevel  a highlight along the top
+     --edge   the tile's side (jade back over the white body)
+     --drop   its shadow on the felt */
+.tile {
+  --bevel: inset 0 1px 0 rgb(255 255 255 / 0.3);
+  --edge:
+    0 3px 0 var(--jade-700),
+    0 8px 0 var(--porcelain-edge);
+  --drop: 0 14px 18px -8px rgb(var(--shadow) / 0.85);
+
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--tile-w) * 0.08);
+  background: linear-gradient(160deg, var(--jade-400), var(--jade-500) 45%, var(--jade-600));
+  box-shadow: var(--bevel), var(--edge), var(--drop);
+  cursor: pointer;
+  container-type: inline-size;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+/* The engraved frame on the back. */
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border: 1.5px solid rgb(255 255 255 / 0.2);
+  border-radius: calc(var(--tile-w) * 0.04);
+}
+
+.tile-face {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: linear-gradient(170deg, var(--porcelain-50), var(--porcelain-100) 60%, var(--porcelain-200));
+  /* The same rounded rim as the back, much fainter on white. */
+  box-shadow:
+    inset 0 1.5px 0.5px #fff,
+    inset 0 -3px 5px rgb(70 60 30 / 0.07),
+    inset -2px 0 4px -1px rgb(70 60 30 / 0.05);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.tile-symbol {
+  opacity: 0;
+  transform: scale(0.86);
+}
+
+.tile-char {
+  font-family: 'Yuji Boku', 'Kaiti SC', 'STKaiti', 'KaiTi', serif;
+  /* Fallback for old browsers, then ~70% of the tile's width. */
+  font-size: clamp(48px, 15vw, 110px);
+  font-size: 70cqi;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* Slightly smaller and lower than the face's centre, to leave the top-left
+   corner clear for the badge. */
+.tile-img {
+  width: 62%;
+  max-height: 64%;
+  height: auto;
+  margin-top: 14%;
+  pointer-events: none;
+}
+
+/* The badge in the top-left corner of a revealed tile: the pick order ("1st"),
+   or what the same player drew in the other deck (南, or the animal's drawing).
+   Tile ink on the white face, so it never blends into the coloured drawings. */
+.tile-badge {
+  position: absolute;
+  top: 7cqi;
+  left: 7cqi;
+  max-width: calc(100% - 14cqi);
+  padding: 0.2em 0.5em;
+  border-radius: 0.45em;
+  background: var(--ink);
+  color: var(--porcelain-50);
+  font-size: 13px; /* fallback for old browsers */
+  font-size: clamp(13px, 11cqi, 17px);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 1px 2px rgb(var(--shadow) / 0.3);
+}
+
+.tile-badge.is-char {
+  padding: 0.12em 0.36em;
+  font-family: 'Yuji Boku', 'Kaiti SC', 'STKaiti', 'KaiTi', serif;
+  font-size: 16px;
+  font-size: clamp(17px, 13cqi, 22px);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+/* An animal's drawing, in its own colours, straight on the tile face (no
+   frame). Sized to stay clear of the wind character below it. */
+.tile-badge.is-image {
+  top: 6cqi;
+  left: 6cqi;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  line-height: 0;
+}
+
+.tile-badge.is-image img {
+  display: block;
+  width: auto;
+  height: 22cqi;
+}
+
+/* Face up: the white face fades in and the symbol settles into place. These
+   transitions only run when revealing; going face down (a reshuffle) is
+   instant so the new tile underneath never shows. */
+.tile.is-revealed {
+  --edge:
+    0 5px 0 var(--porcelain-edge),
+    0 8px 0 var(--jade-600);
+  cursor: default;
+  box-shadow: var(--edge), var(--drop);
+}
+
+.is-revealed .tile-face {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 180ms ease-out;
+}
+
+.is-revealed .tile-symbol {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 220ms ease-out 60ms,
+    transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms;
+}
+
+/* Pressing pushes the tile down onto the table. */
+.tile:not(.is-revealed):active {
+  --edge:
+    0 2px 0 var(--jade-700),
+    0 5px 0 var(--porcelain-edge);
+  --drop: 0 8px 12px -6px rgb(var(--shadow) / 0.85);
+  transform: translateY(3px);
+  transition-duration: 60ms;
+}
+
+/* ---------------------------------------------------------------------------
+   Reshuffle: always the same quiet, see-through white on the felt (it never
+   changes colour). It just dims while there's nothing on this tab to
+   reshuffle.
+   ------------------------------------------------------------------------ */
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 22px;
+  background: rgb(var(--shadow) / 0.4);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  transition:
+    transform 120ms ease-out,
+    background-color 160ms ease-out,
+    opacity 160ms ease-out;
+}
+
+/* A taller target for fingers. */
+@media (pointer: coarse) {
+  .action {
+    min-height: 52px;
+  }
+}
+
+.action-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.action:not([aria-disabled="true"]):active {
+  transform: translateY(1px);
+  background: rgb(var(--shadow) / 0.5);
+}
+
+.action[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------------------------------------------------------------------------
+   Hover and keyboard focus
+   ------------------------------------------------------------------------ */
+@media (hover: hover) {
+  .tab[aria-selected="false"]:hover {
+    color: var(--text);
   }
 
-
-  .button-19 {
-    width: 100px;
-    height: 140px;
-    font-size: 80px;
+  .tab[aria-selected="false"]:hover .tab-icon {
+    opacity: 0.9;
   }
 
+  /* Lifting it: its shadow spreads. */
+  .tile:not(.is-revealed):hover {
+    --drop: 0 20px 22px -8px rgb(var(--shadow) / 0.8);
+    transform: translateY(-3px);
+  }
+
+  .action:not([aria-disabled="true"]):hover {
+    background: rgb(var(--shadow) / 0.25);
+  }
+}
+
+.tab:focus-visible,
+.tile:focus-visible,
+.action:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------------------
+   Phones held upright: Reshuffle stays at the bottom of the screen, within
+   thumb reach; the title, tabs and tiles are centred in the space above it.
+   Chosen by the screen's shape alone (upright and narrow), which the browser
+   knows from the very first frame, so the button can't jump after loading.
+   ------------------------------------------------------------------------ */
+@media (orientation: portrait) and (max-width: 699.98px) {
+  .app {
+    --chrome: 290px; /* includes the extra bottom padding below */
+    padding-bottom: max(40px, calc(env(safe-area-inset-bottom) + 24px));
+  }
+
+  .app-header {
+    margin-top: auto;
+  }
+
+  .board {
+    margin-bottom: auto;
+  }
+
+  .action {
+    min-height: 52px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Bigger touch screens (tablets): allow bigger tiles, still 2 x 2.
+   ------------------------------------------------------------------------ */
+@media (min-width: 700px) {
+  .app {
+    --tile-max: 200px;
+    --col-gap: 18px;
+    --row-gap: 26px;
+    --chrome: 304px;
+    gap: 20px;
+  }
+
+  .app-header {
+    margin-bottom: 36px;
+  }
+
+  .app-title {
+    font-size: 38px;
+    gap: 12px;
+  }
+
+  .app-logo {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Desktop (mouse): one row of four, kept compact.
+   ------------------------------------------------------------------------ */
+@media (hover: hover) and (pointer: fine) and (min-width: 600px) {
+  .app {
+    --cols: 4;
+    --rows: 1;
+    --tile-max: 136px;
+    --col-gap: 18px;
+    --chrome: 318px;
+    gap: 20px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Phones held sideways: still 2 x 2, with the title, tabs and button in a
+   column beside the tiles so everything fits the short screen.
+   ------------------------------------------------------------------------ */
+@media (hover: none) and (orientation: landscape) and (max-height: 540px) {
+  .app {
+    --tile-max: 200px;
+    --chrome: 44px;
+    --row-gap: 20px;
+    display: grid;
+    grid-template-columns: minmax(170px, 240px) var(--grid-w);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-areas:
+      ".      board"
+      "header board"
+      "tabs   board"
+      "action board"
+      ".      board";
+    justify-content: center;
+    align-content: center;
+    column-gap: 32px;
+    row-gap: 14px;
+    padding-block: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-bottom));
+  }
+
+  .app > :not(.app-header) {
+    width: 100%;
+  }
+
+  .app-header {
+    grid-area: header;
+  }
+
+  .tabs {
+    grid-area: tabs;
+  }
+
+  .board {
+    grid-area: board;
+    align-self: center;
+  }
+
+  .action {
+    grid-area: action;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Reduced motion: keep the fades, drop the movement.
+   ------------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .app {
+    animation-name: app-enter-fade;
+  }
+
+  .tabs::before {
+    transition: none;
+  }
+
+  .tile-symbol,
+  .tile:not(.is-revealed):hover,
+  .tile:not(.is-revealed):active,
+  .action:not([aria-disabled="true"]):active {
+    transform: none;
+  }
 }
